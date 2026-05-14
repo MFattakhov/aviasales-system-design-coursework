@@ -1,0 +1,1068 @@
+<!doctype html>
+<html lang="ru">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=1480">
+<title>granite — design doc / OTUS</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Fraunces:ital,opsz,wght@0,9..144,400..900;1,9..144,300..900&family=Newsreader:ital,opsz,wght@0,6..72,300..700;1,6..72,300..700&family=JetBrains+Mono:wght@400;500;600&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="./styles.css">
+</head>
+<body>
+
+<div class="progress"><div class="bar" id="prog-bar"></div></div>
+<!-- ============================================================ -->
+<!-- HERO LATTICE -- shared crystal-cell crest for cover + closing -->
+<!-- ============================================================ -->
+<svg width="0" height="0" style="position:absolute" aria-hidden="true">
+  <defs>
+    <radialGradient id="lat-aura" cx="50%" cy="50%" r="50%">
+      <stop offset="0%"   stop-color="#d4ba6c" stop-opacity="0.14"/>
+      <stop offset="55%"  stop-color="#c0533a" stop-opacity="0.06"/>
+      <stop offset="100%" stop-color="#c0533a" stop-opacity="0"/>
+    </radialGradient>
+    <linearGradient id="lat-iron" x1="0" y1="0" x2="0" y2="1">
+      <stop offset="0%"   stop-color="#a8462e" stop-opacity="0.35"/>
+      <stop offset="18%"  stop-color="#c0533a"/>
+      <stop offset="50%"  stop-color="#d97a64"/>
+      <stop offset="82%"  stop-color="#c0533a"/>
+      <stop offset="100%" stop-color="#a8462e" stop-opacity="0.35"/>
+    </linearGradient>
+    <radialGradient id="lat-head">
+      <stop offset="0%"   stop-color="#d97a64" stop-opacity="0.55"/>
+      <stop offset="55%"  stop-color="#c0533a" stop-opacity="0.18"/>
+      <stop offset="100%" stop-color="#c0533a" stop-opacity="0"/>
+    </radialGradient>
+    <radialGradient id="lat-spec" cx="35%" cy="32%" r="55%">
+      <stop offset="0%"   stop-color="#f5e7d8" stop-opacity="0.7"/>
+      <stop offset="100%" stop-color="#f5e7d8" stop-opacity="0"/>
+    </radialGradient>
+
+    <symbol id="lat-hero" viewBox="0 0 280 280">
+      <!-- background aura -->
+      <circle cx="140" cy="140" r="135" fill="url(#lat-aura)"/>
+
+      <!-- outer shell hexagon (connects satellites) -->
+      <polygon points="140,10 253,75 253,205 140,270 27,205 27,75"
+               fill="none" stroke="#3a3b3c" stroke-width="0.7" opacity="0.65"/>
+
+      <!-- extension bonds: each hex vertex to its satellite -->
+      <g stroke="#76736d" stroke-width="0.9" stroke-linecap="round" opacity="0.7">
+        <line x1="140" y1="60"  x2="140" y2="10"/>
+        <line x1="209" y1="100" x2="253" y2="75"/>
+        <line x1="209" y1="180" x2="253" y2="205"/>
+        <line x1="140" y1="220" x2="140" y2="270"/>
+        <line x1="71"  y1="180" x2="27"  y2="205"/>
+        <line x1="71"  y1="100" x2="27"  y2="75"/>
+      </g>
+
+      <!-- inner hex perimeter -->
+      <polygon points="140,60 209,100 209,180 140,220 71,180 71,100"
+               fill="none" stroke="#c9c4bc" stroke-width="1.4"
+               stroke-linecap="round" stroke-linejoin="round" opacity="0.85"/>
+
+      <!-- non-trunk spokes -->
+      <g stroke="#ebe4d2" stroke-width="1.6" stroke-linecap="round">
+        <line x1="140" y1="140" x2="209" y2="100"/>
+        <line x1="140" y1="140" x2="209" y2="180"/>
+        <line x1="140" y1="140" x2="71"  y2="180"/>
+        <line x1="140" y1="140" x2="71"  y2="100"/>
+      </g>
+
+      <!-- iron trunk soft underglow + sharp line: N2 -> center -> S2 -->
+      <line x1="140" y1="20" x2="140" y2="260"
+            stroke="#c0533a" stroke-width="9" stroke-linecap="round" opacity="0.16"/>
+      <line x1="140" y1="10" x2="140" y2="270"
+            stroke="url(#lat-iron)" stroke-width="3" stroke-linecap="round"/>
+
+      <!-- satellite atoms (outer, dim) -->
+      <g fill="#9b938a" opacity="0.7">
+        <circle cx="140" cy="10"  r="3.5"/>
+        <circle cx="253" cy="75"  r="3.5"/>
+        <circle cx="253" cy="205" r="3.5"/>
+        <circle cx="140" cy="270" r="3.5"/>
+        <circle cx="27"  cy="205" r="3.5"/>
+        <circle cx="27"  cy="75"  r="3.5"/>
+      </g>
+
+      <!-- hex vertex atoms (stone-50, ringed) -->
+      <g fill="#f5efe1" stroke="#0c0d0e" stroke-width="0.8">
+        <circle cx="140" cy="60"  r="5.5"/>
+        <circle cx="209" cy="100" r="5.5"/>
+        <circle cx="209" cy="180" r="5.5"/>
+        <circle cx="140" cy="220" r="5.5"/>
+        <circle cx="71"  cy="180" r="5.5"/>
+        <circle cx="71"  cy="100" r="5.5"/>
+      </g>
+
+      <!-- gold quartz accents on two opposing vertices -->
+      <circle cx="209" cy="100" r="2.2" fill="#d4ba6c"/>
+      <circle cx="71"  cy="180" r="2.2" fill="#d4ba6c"/>
+
+      <!-- HEAD glow disc -->
+      <circle cx="140" cy="140" r="38" fill="url(#lat-head)"/>
+
+      <!-- HEAD: animated pulse rings -->
+      <circle cx="140" cy="140" r="14" fill="none"
+              stroke="#c0533a" stroke-width="1" opacity="0.7">
+        <animate attributeName="r" values="14;32;14" dur="3.8s" repeatCount="indefinite"/>
+        <animate attributeName="opacity" values="0.7;0;0.7" dur="3.8s" repeatCount="indefinite"/>
+      </circle>
+      <circle cx="140" cy="140" r="14" fill="none"
+              stroke="#d97a64" stroke-width="0.6" opacity="0.45">
+        <animate attributeName="r" values="14;38;14" dur="3.8s" begin="1.2s" repeatCount="indefinite"/>
+        <animate attributeName="opacity" values="0.55;0;0.55" dur="3.8s" begin="1.2s" repeatCount="indefinite"/>
+      </circle>
+
+      <!-- HEAD static hairline ring + core -->
+      <circle cx="140" cy="140" r="13" fill="none" stroke="#c0533a" stroke-width="0.7" opacity="0.4"/>
+      <circle cx="140" cy="140" r="9.5" fill="#c0533a" stroke="#0c0d0e" stroke-width="0.6"/>
+      <circle cx="140" cy="140" r="9.5" fill="url(#lat-spec)"/>
+
+      <!-- corner registration ticks -->
+      <g stroke="#3a3b3c" stroke-width="1" opacity="0.55" fill="none">
+        <path d="M 6,6 L 16,6   M 6,6 L 6,16"/>
+        <path d="M 274,6 L 264,6   M 274,6 L 274,16"/>
+        <path d="M 6,274 L 16,274   M 6,274 L 6,264"/>
+        <path d="M 274,274 L 264,274   M 274,274 L 274,264"/>
+      </g>
+    </symbol>
+  </defs>
+</svg>
+
+<main class="stage" id="stage">
+
+<!-- ============================================================ -->
+<!-- I. COVER                                                     -->
+<!-- ============================================================ -->
+<section class="slide" data-i="1">
+  <header class="slide-head">
+    <span class="crumb"><span>OTUS &middot; Системный дизайн</span><b>финальный проект</b></span>
+    <span class="roman">I</span>
+    <span>2026 &middot; Frankfurt eu-central-1</span>
+  </header>
+
+  <div class="slide-body cover">
+    <div class="crest reveal">
+      <!-- crystal-cell crest: hexagonal granite lattice, iron trunk = main -->
+      <svg viewBox="0 0 280 280" xmlns="http://www.w3.org/2000/svg" aria-hidden="true">
+        <use href="#lat-hero"/>
+      </svg>
+    </div>
+
+    <div class="titleblock">
+      <div class="kicker reveal">stone&middot;solid version control</div>
+      <h1 class="reveal d1">granite</h1>
+      <p class="tag reveal d2">
+        Distributed VCS на одном Go-бинаре для 150 разработчиков — собственная git-инфра вместо чужого SaaS.
+      </p>
+      <div class="meta reveal d3">
+        <div>Автор</div><b>Марат Фаттахов</b>
+        <div>Версия</div><b>1.0 &middot; Approved</b>
+        <div>Горизонт</div><b>1.5 года &middot; 150 → 500 dev</b>
+        <div>Регион</div><b>AWS eu-central-1, 3 AZ</b>
+      </div>
+    </div>
+  </div>
+
+  <footer class="slide-foot">
+    <span><span class="glyph">&#x25c6;</span>&nbsp;&nbsp;granite / design doc / 2026-05-13</span>
+    <span>I &nbsp;/&nbsp; XII</span>
+  </footer>
+</section>
+
+<!-- ============================================================ -->
+<!-- II. THE PAIN                                                 -->
+<!-- ============================================================ -->
+<section class="slide" data-i="2">
+  <header class="slide-head">
+    <span class="crumb"><span>§1 background</span><b>почему строим своё</b></span>
+    <span class="roman">II</span>
+    <span>00-design-doc.md &middot; §1.1</span>
+  </header>
+
+  <div class="slide-body">
+    <div class="kicker reveal">диагноз</div>
+    <h2 class="headline reveal d1"><span class="roman-prefix">II.</span>Чужой SaaS — не вариант.</h2>
+    <p class="dek reveal d2">
+      GitHub Enterprise стоит как пол-инфры, падает ниже 90% в плохие месяцы,
+      и не даёт расширять workflow под нас. Stacked branches, virtual branches,
+      кастомные merge-policy — упираемся в вендорский roadmap.
+    </p>
+
+    <div class="cols" style="margin-top: 36px;">
+      <div class="statgrid reveal d3">
+        <div class="stat">
+          <div class="label">cost &middot; vendor / месяц</div>
+          <div class="number">$4&thinsp;350<span class="unit">/мес</span></div>
+          <div class="footnote">GitHub Enterprise vs. бюджет $1.5–2.5k/мес собственной инфры</div>
+        </div>
+        <div class="stat">
+          <div class="label">availability &middot; последние месяцы</div>
+          <div class="number">&lt; 90<span class="unit">%</span></div>
+          <div class="footnote">SLA-кредиты не компенсируют простой 150 dev</div>
+        </div>
+      </div>
+
+      <div class="statgrid reveal d4">
+        <div class="stat alt">
+          <div class="label">audience &middot; targeted</div>
+          <div class="number">150<span class="unit">dev</span></div>
+          <div class="footnote">+ запас на рост до 300–500 на горизонте 18 мес</div>
+        </div>
+        <div class="stat alt">
+          <div class="label">workflow &middot; невозможно расширить</div>
+          <div class="number">0<span class="unit">контроля</span></div>
+          <div class="footnote">stacked branches, native virtual branches, custom merge queue — упираемся в SaaS</div>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <footer class="slide-foot">
+    <span><span class="glyph">&#x25c6;</span>&nbsp;&nbsp;granite / II. the pain</span>
+    <span>II &nbsp;/&nbsp; XII</span>
+  </footer>
+</section>
+
+<!-- ============================================================ -->
+<!-- III. WHAT WE BUILD (overview)                                -->
+<!-- ============================================================ -->
+<section class="slide" data-i="3">
+  <header class="slide-head">
+    <span class="crumb"><span>§1.2 — §1.3 background</span><b>shape проекта</b></span>
+    <span class="roman">III</span>
+    <span>00-design-doc.md &middot; §1.2</span>
+  </header>
+
+  <div class="slide-body">
+    <div class="kicker reveal">что именно строим</div>
+    <h2 class="headline reveal d1" style="font-size: clamp(34px, 3.8vw, 58px); line-height: 1.02;"><span class="roman-prefix">III.</span>Один бинарь.&nbsp;Три фазы.&nbsp;Один регион.</h2>
+    <p class="dek reveal d2">
+      "Forgejo-shape": Go 1.26 monolith, HTTP+SSH+git+worker в одном процессе.
+      Метаданные в Postgres, bare-repos на EFS, LFS / архивы в S3. SSH-only для git.
+    </p>
+
+    <div class="phases reveal d3">
+      <div class="phase">
+        <div class="ph">phase &middot; 01</div>
+        <h4>dogfood</h4>
+        <div class="users">5–10 dev &middot; 6–10 нед</div>
+        <div class="desc">1 EC2, SQLite / локальная PG, локальный диск. Себя обкатать. <i>Исключён из SLO.</i></div>
+      </div>
+      <div class="phase now">
+        <div class="ph">phase &middot; 02 &middot; current</div>
+        <h4>старт</h4>
+        <div class="users">150 dev &middot; +8–12 нед</div>
+        <div class="desc">Small-team production: ASG &times; 3 AZ, ALB + NLB, RDS Multi-AZ DB Cluster, EFS Regional. Целевая фаза этого design doc'а.</div>
+      </div>
+      <div class="phase">
+        <div class="ph">phase &middot; 03</div>
+        <h4>далее</h4>
+        <div class="users">300–500 dev &middot; до 18 мес</div>
+        <div class="desc">По требованию: OAuth, LFS на S3, Postgres FTS, ElastiCache Redis, git-gc worker.</div>
+      </div>
+    </div>
+
+    <div class="cols uneven reveal d4 tight-notes" style="margin-top: 18px;">
+      <div>
+        <div class="notes">
+          <div class="note">
+            <span class="ix">a.</span>
+            <span class="body"><b>Один Go-бинарь.</b> Не микросервисы. HTTP, SSH, git serve, worker — in-process.</span>
+          </div>
+          <div class="note">
+            <span class="ix">b.</span>
+            <span class="body"><b>Stateless app + state в Postgres/EFS/S3.</b> Sticky sessions не нужны. ASG <code>min=3</code>, <code>max=12</code>.</span>
+          </div>
+          <div class="note">
+            <span class="ix">c.</span>
+            <span class="body"><b>Только VPN-доступ.</b> Нет публичного signup. Упрощает rate-limit и flood-mitigation.</span>
+          </div>
+        </div>
+      </div>
+      <div class="diff-box">
+<span class="hunk">@@ workflow @@ git-over-ssh only</span>
+<span class="rem">- git push https://github.example.com/...</span>
+<span class="add">+ git push git@granite.internal:team/repo</span>
+<span class="ctx">  # HTTP serves web UI + REST API only</span>
+<span class="ctx">  # SSH:2222 serves smart-protocol</span>
+<span class="hunk">@@ deploy @@</span>
+<span class="add">+ Packer → AMI → ASG instance refresh</span>
+<span class="add">+ MinHealthyPercentage=66, 50 мин full roll</span>
+      </div>
+    </div>
+  </div>
+
+  <footer class="slide-foot">
+    <span><span class="glyph">&#x25c6;</span>&nbsp;&nbsp;granite / III. shape</span>
+    <span>III &nbsp;/&nbsp; XII</span>
+  </footer>
+</section>
+
+<!-- ============================================================ -->
+<!-- IV. GOALS                                                    -->
+<!-- ============================================================ -->
+<section class="slide" data-i="4">
+  <header class="slide-head">
+    <span class="crumb"><span>§2 goals</span><b>измеримые цели</b></span>
+    <span class="roman">IV</span>
+    <span>00-design-doc.md &middot; §2</span>
+  </header>
+
+  <div class="slide-body">
+    <div class="kicker reveal">семь измеримых целей</div>
+    <h2 class="headline reveal d1"><span class="roman-prefix">IV.</span>Корректность важнее latency.</h2>
+    <p class="dek reveal d2">
+      Потерянный коммит — катастрофа, медленный page load — неудобство.
+      Из этой иерархии следуют RPO=0, sync кворум 2/3 на RDS, идемпотентность на write API.
+    </p>
+
+    <div class="goal-grid reveal d3">
+      <div class="goal">
+        <div class="ix">i.</div>
+        <div class="name">throughput</div>
+        <div class="v">10 RPS HTTP<br>25 RPS SSH</div>
+        <div class="why">+ CI-burst 50 параллельных shallow clone в окне 30 с</div>
+      </div>
+      <div class="goal">
+        <div class="ix">ii.</div>
+        <div class="name">push p99</div>
+        <div class="v">&lt; 3 с &middot; 1 МБ<br>&lt; 10 с &middot; 10 МБ</div>
+        <div class="why">включая pre-receive hook и WAL apply на >=2 AZ</div>
+      </div>
+      <div class="goal">
+        <div class="ix">iii.</div>
+        <div class="name">clone p99</div>
+        <div class="v">&lt; 30 с &middot; 200 МБ<br>&lt; 3 мин &middot; 1 ГБ</div>
+        <div class="why">bandwidth-bound у клиента, поэтому p99 < 1 мин — non-goal</div>
+      </div>
+      <div class="goal">
+        <div class="ix">iv.</div>
+        <div class="name">availability</div>
+        <div class="v">99,9 %</div>
+        <div class="why">&lt;= 43,2 мин downtime / мес; не 99,99 — стоит дорого, бизнес не требует</div>
+      </div>
+      <div class="goal">
+        <div class="ix">v.</div>
+        <div class="name">durability</div>
+        <div class="v">RPO = 0<br>RTO &lt; 15 мин</div>
+        <div class="why">refs + committed PR-метаданные. Sync кворум 2/3 на RDS, EFS Regional</div>
+      </div>
+      <div class="goal">
+        <div class="ix">vi.</div>
+        <div class="name">ops complexity</div>
+        <div class="v">1 SRE<br>+ 0,3 BE</div>
+        <div class="why">runbook'ов 3 опорных, остальное — через alerts + escalation</div>
+      </div>
+      <div class="goal">
+        <div class="ix">vii.</div>
+        <div class="name">budget &middot; инфра</div>
+        <div class="v">$1,5–2,5k<br>/ мес</div>
+        <div class="why">on-demand на старте; с 1-yr Reserved падает до ~$1k/мес</div>
+      </div>
+      <div class="goal" style="background: linear-gradient(180deg,#1c1410,#211814); border-color:#3a221a">
+        <div class="ix" style="color:var(--oxide-soft)">non-goal</div>
+        <div class="name" style="color:var(--oxide-soft)">что осознанно не делаем</div>
+        <div class="v" style="font-size:18px; color:var(--stone-100)">CI/CD &middot; federation &middot; public SaaS &middot; 99,99 %</div>
+        <div class="why">скоуп узок намеренно: только VCS-core</div>
+      </div>
+    </div>
+  </div>
+
+  <footer class="slide-foot">
+    <span><span class="glyph">&#x25c6;</span>&nbsp;&nbsp;granite / IV. goals</span>
+    <span>IV &nbsp;/&nbsp; XII</span>
+  </footer>
+</section>
+
+<!-- ============================================================ -->
+<!-- V. ARCHITECTURE C4 L2                                        -->
+<!-- ============================================================ -->
+<section class="slide" data-i="5">
+  <header class="slide-head">
+    <span class="crumb"><span>§4.1 — §4.2 design</span><b>C4 L2 &middot; containers</b></span>
+    <span class="roman">V</span>
+    <span>03-architecture/c4-l2-containers.md</span>
+  </header>
+
+  <div class="slide-body">
+    <div class="kicker reveal">архитектура &middot; физический deploy</div>
+    <h2 class="headline reveal d1" style="font-size: clamp(28px,3vw,44px); margin-bottom: 4px;"><span class="roman-prefix">V.</span>3 AZ &middot; one binary &middot; managed state.</h2>
+
+    <div class="cols uneven-rev" style="margin-top: 10px; gap: 30px;">
+
+      <div class="reveal d2">
+        <div class="notes wide-ix">
+          <div class="note">
+            <span class="ix">edge.</span>
+            <span class="body"><b>ALB</b> терминирует TLS для web/REST; <b>NLB</b> — TCP pass-through для SSH (preserve client IP).</span>
+          </div>
+          <div class="note">
+            <span class="ix">compute.</span>
+            <span class="body"><b>ASG &times; 3 AZ</b>, <code>c6i.2xlarge</code> (8 vCPU / 16 ГБ). Health-check выводит AZ за ~5 мин при отказе.</span>
+          </div>
+          <div class="note">
+            <span class="ix">state.</span>
+            <span class="body"><b>RDS</b> Multi-AZ Cluster (1W+2R, кворум 2/3) для метаданных и job queue. <b>EFS Regional</b> для bare-репо. <b>S3</b> для архивов / LFS позднее.</span>
+          </div>
+          <div class="note">
+            <span class="ix">net.</span>
+            <span class="body">Публичная подсеть — только ALB/NLB. App в приватной, RDS/cache в database subnet, S3/Secrets через VPC endpoints.</span>
+          </div>
+        </div>
+      </div>
+
+      <div class="reveal d3">
+        <div class="arch">
+          <span class="lane">edge / 3 AZ</span>
+          <div class="row edge">
+            <div class="box">
+              <span class="icon">&#x25b2;</span>
+              <span class="name">ALB + ACM <small>HTTP / REST &middot; TLS termination</small></span>
+              <span class="badge">443</span>
+            </div>
+            <div class="note-r">idle 3600 с (long clones)<br>dereg delay 60 с</div>
+          </div>
+
+          <span class="lane">&nbsp;</span>
+          <div class="row edge">
+            <div class="box">
+              <span class="icon">&#x25c6;</span>
+              <span class="name">NLB <small>SSH TCP pass-through</small></span>
+              <span class="badge">2222</span>
+            </div>
+            <div class="note-r">cross-zone on<br>preserve client IP</div>
+          </div>
+
+          <span class="lane">compute</span>
+          <div class="row compute">
+            <div class="box">
+              <span class="icon">&#x25a0;</span>
+              <span class="name">granite ASG &times; 3 AZ <small>Go 1.26+ &middot; distroless &middot; min=3 max=12</small></span>
+              <span class="badge">c6i.2xlarge</span>
+            </div>
+            <div class="note-r">stateless<br>HTTP + SSH + git + worker</div>
+          </div>
+
+          <span class="lane">state</span>
+          <div class="row data">
+            <div class="box">
+              <span class="icon">&#x25cf;</span>
+              <span class="name">RDS PostgreSQL 18 <small>Multi-AZ DB Cluster &middot; 1W + 2R &middot; quorum 2/3</small></span>
+              <span class="badge">db.r6gd.large</span>
+            </div>
+            <div class="note-r"><code style="font-size:10.5px">synchronous_commit = remote_apply</code><br>RPO = 0</div>
+          </div>
+
+          <span class="lane">&nbsp;</span>
+          <div class="row data">
+            <div class="box">
+              <span class="icon">&#x25be;</span>
+              <span class="name">EFS Regional <small>bare repos &middot; hooks dir &middot; NFS v4.1</small></span>
+              <span class="badge">~60 ГБ / 1,5 г</span>
+            </div>
+            <div class="note-r"><code style="font-size:10.5px">os.Rename + O_EXCL</code><br>атомарный ref-update</div>
+          </div>
+
+          <span class="lane">&nbsp;</span>
+          <div class="row data">
+            <div class="box">
+              <span class="icon">&#x25a1;</span>
+              <span class="name">S3 buckets <small>LFS &middot; audit &middot; archives &middot; backups</small></span>
+              <span class="badge">Std / IA / Glacier</span>
+            </div>
+            <div class="note-r">VPC gateway endpoint<br>(нет egress через NAT)</div>
+          </div>
+
+          <span class="lane">mgmt</span>
+          <div class="row mgmt">
+            <div class="box">
+              <span class="icon">&#x2740;</span>
+              <span class="name">Secrets Manager &middot; CloudWatch <small>DB / JWT / OAuth secrets &middot; logs &middot; metrics</small></span>
+              <span class="badge">rotation 90d</span>
+            </div>
+            <div class="note-r">archive в S3<br>retention 30 дней</div>
+          </div>
+        </div>
+
+        <div class="arch-legend">
+          <span style="color:var(--oxide)"><span class="dot"></span>edge</span>
+          <span style="color:var(--mineral-2)"><span class="dot"></span>compute</span>
+          <span style="color:var(--moss)"><span class="dot"></span>state</span>
+          <span style="color:var(--quartz)"><span class="dot"></span>mgmt</span>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <footer class="slide-foot">
+    <span><span class="glyph">&#x25c6;</span>&nbsp;&nbsp;granite / V. C4 L2</span>
+    <span>V &nbsp;/&nbsp; XII</span>
+  </footer>
+</section>
+
+<!-- ============================================================ -->
+<!-- VI. CAPACITY                                                 -->
+<!-- ============================================================ -->
+<section class="slide" data-i="6">
+  <header class="slide-head">
+    <span class="crumb"><span>§4.3 design</span><b>NFR + capacity</b></span>
+    <span class="roman">VI</span>
+    <span>01-nfr.md &middot; 02-capacity-planning.md</span>
+  </header>
+
+  <div class="slide-body">
+    <div class="kicker reveal">capacity &middot; back-of-the-envelope</div>
+    <h2 class="headline reveal d1" style="font-size:clamp(34px,3.6vw,52px);"><span class="roman-prefix">VI.</span>10 / 25 RPS &middot; 18 vCPU &middot; ~60 ГБ.</h2>
+
+    <div class="cols" style="margin-top: 18px;">
+      <!-- left: hourly distribution -->
+      <div class="reveal d2">
+        <div class="chartbox" style="height: 360px;">
+          <div class="caption">распределение нагрузки по часам &middot; UTC+3</div>
+          <div class="title">88 % трафика в 8 рабочих часах</div>
+          <div class="hist" id="hour-hist"></div>
+          <div class="hist-axis" id="hour-hist-axis"></div>
+          <div class="fig-caption">пик в 14:00 &middot; 13 % суточного трафика &middot; CI-burst +50 параллельных clone</div>
+        </div>
+      </div>
+
+      <!-- right: sizing -->
+      <div class="reveal d3">
+        <div class="chartbox" style="height: 360px; padding: 18px 22px;">
+          <div class="caption">vCPU sizing &middot; закон Литтла</div>
+          <div class="title">~18,5 ядер &middot; 24 vCPU на 3 инстансах</div>
+          <table class="tbl" style="margin-top: 8px;">
+            <thead><tr><th>компонент</th><th>concurrency</th><th>cores</th></tr></thead>
+            <tbody>
+              <tr><td>HTTP requests</td><td>10 &times; 0,5 с p99</td><td class="num">1,5</td></tr>
+              <tr><td>SSH / Git serve</td><td>100 &times; pack-build</td><td class="num">12</td></tr>
+              <tr><td>Background workers</td><td>5 &times; 1 с / job</td><td class="num">0,5</td></tr>
+              <tr><td>Web rendering (Chroma)</td><td>20 &times; 0,1 с</td><td class="num">1,0</td></tr>
+              <tr><td>Запас (gc, hooks)</td><td>—</td><td class="num">2,0</td></tr>
+              <tr style="background: rgba(192,83,58,0.06)"><td><b>Итого</b></td><td>30 % baseline</td><td class="num" style="color:var(--oxide-soft); font-size:14px">~18,5</td></tr>
+            </tbody>
+          </table>
+        </div>
+      </div>
+    </div>
+
+    <div class="cols three reveal d4" style="margin-top: 18px; gap: 14px;">
+      <div class="stat" style="padding: 14px 18px;">
+        <div class="label">storage &middot; EFS &middot; 1,5 года</div>
+        <div class="number" style="font-size: 44px;">~60<span class="unit">ГБ</span></div>
+        <div class="footnote">медиана 200 МБ &middot; max 1 ГБ &middot; ~50 repo</div>
+      </div>
+      <div class="stat" style="padding: 14px 18px;">
+        <div class="label">egress &middot; день</div>
+        <div class="number" style="font-size: 44px;">~230<span class="unit">ГБ</span></div>
+        <div class="footnote">CI-burst 83 МБ/с пик &middot; avg 2,7 МБ/с</div>
+      </div>
+      <div class="stat alt" style="padding: 14px 18px;">
+        <div class="label">infra &middot; on-demand / мес</div>
+        <div class="number" style="font-size: 44px;">$1&thinsp;560</div>
+        <div class="footnote">1-yr Reserved → $1 050 / мес (-35 %)</div>
+      </div>
+    </div>
+  </div>
+
+  <footer class="slide-foot">
+    <span><span class="glyph">&#x25c6;</span>&nbsp;&nbsp;granite / VI. capacity</span>
+    <span>VI &nbsp;/&nbsp; XII</span>
+  </footer>
+</section>
+
+<!-- ============================================================ -->
+<!-- VII. ADRs                                                    -->
+<!-- ============================================================ -->
+<section class="slide" data-i="7">
+  <header class="slide-head">
+    <span class="crumb"><span>§5 ADR</span><b>ключевые решения</b></span>
+    <span class="roman">VII</span>
+    <span>04-adr/ &middot; ADR-0001, ADR-0002</span>
+  </header>
+
+  <div class="slide-body">
+    <div class="kicker reveal">architecture decision records</div>
+    <h2 class="headline reveal d1" style="font-size:clamp(34px,3.6vw,52px);"><span class="roman-prefix">VII.</span>EFS сейчас, EBS — escape hatch.</h2>
+    <p class="dek reveal d2" style="font-size:18px; max-width:80ch;">
+      Два ADR на старте: где хранить bare-репо и какой job queue выбрать.
+      Оба фиксируют не только выбор, но и количественные триггеры на пересмотр.
+    </p>
+
+    <div class="adr-pair reveal d3">
+      <div class="adr">
+        <div class="tag">accepted</div>
+        <h3><small>ADR-0001</small>Storage для bare-репо</h3>
+        <div class="verdict"><b>EFS Regional</b> (Multi-AZ NFS) с зафиксированным escape hatch на EBS active/passive.</div>
+        <ul>
+          <li>AWS-managed репликация по 3 AZ; нет primary/standby ролей</li>
+          <li>Атомарный ref-update через <code>os.Rename</code> + <code>O_EXCL</code> на NFS v4.1</li>
+          <li class="minus">NFS-fsync медленнее локального диска — pre-receive bottleneck</li>
+          <li class="arrow">5 quantified triggers: <code>push p99 &gt;= 4 с</code> @ low IOLimit · BurstCredit drain в Provisioned · EFS bill <code>&gt; 25 %</code> · репо <code>&gt; 500 ГБ</code> · NFS lock <code>p99 &gt; 1 с</code></li>
+        </ul>
+        <div class="trigger"><b>fallback:</b> EBS active/passive — DRBD-style replication, ручной failover. Документирован, но не активирован на старте.</div>
+      </div>
+
+      <div class="adr">
+        <div class="tag">accepted</div>
+        <h3><small>ADR-0002</small>Job queue</h3>
+        <div class="verdict"><b>Postgres-as-queue</b> на старте (<code>FOR UPDATE SKIP LOCKED</code>); переход на Redis Streams — по триггерам.</div>
+        <ul>
+          <li>Транзакционно: <code>INSERT</code> в той же транзакции с бизнес-write</li>
+          <li>Уже есть RDS — нет нового stateful-компонента</li>
+          <li class="minus">Polling-based: latency &gt;= poll interval (5 с)</li>
+          <li class="arrow">Триггер на Redis: arrivals &gt;= 100/с, или PG bloat &gt;= 30 %, или merge-queue p95 &gt; 30 с</li>
+        </ul>
+        <div class="trigger"><b>preparing:</b> код пишется через <code>Queue</code> интерфейс — переезд = подмена реализации, без правок call sites.</div>
+      </div>
+    </div>
+  </div>
+
+  <footer class="slide-foot">
+    <span><span class="glyph">&#x25c6;</span>&nbsp;&nbsp;granite / VII. ADR-0001, ADR-0002</span>
+    <span>VII &nbsp;/&nbsp; XII</span>
+  </footer>
+</section>
+
+<!-- ============================================================ -->
+<!-- VIII. SLO / SLI                                              -->
+<!-- ============================================================ -->
+<section class="slide" data-i="8">
+  <header class="slide-head">
+    <span class="crumb"><span>§4.4 design</span><b>SLO / SLI карточка</b></span>
+    <span class="roman">VIII</span>
+    <span>06-slo-sli.md</span>
+  </header>
+
+  <div class="slide-body">
+    <div class="kicker reveal">семь SLO &middot; два окна</div>
+    <h2 class="headline reveal d1" style="font-size:clamp(34px,3.6vw,52px);"><span class="roman-prefix">VIII.</span>30 дней для rate, 7 дней для latency.</h2>
+
+    <div class="cols uneven" style="margin-top: 22px; gap: 30px;">
+      <div class="reveal d2">
+        <div class="slo-row">
+          <div class="ix">i.</div>
+          <div class="name">HTTP 2xx/3xx rate<small>availability</small></div>
+          <div class="target">99,9 %</div>
+          <div class="window">30 дней</div>
+          <div class="gauge" style="--w:99%"></div>
+        </div>
+        <div class="slo-row">
+          <div class="ix">ii.</div>
+          <div class="name">SSH git session exit 0<small>availability</small></div>
+          <div class="target">99,9 %</div>
+          <div class="window">30 дней</div>
+          <div class="gauge" style="--w:99%"></div>
+        </div>
+        <div class="slo-row">
+          <div class="ix">iii.</div>
+          <div class="name">git push p99 (diff &lt;= 1 МБ)<small>latency</small></div>
+          <div class="target">&lt; 3 с</div>
+          <div class="window">7 дней</div>
+          <div class="gauge" style="--w:92%"></div>
+        </div>
+        <div class="slo-row">
+          <div class="ix">iv.</div>
+          <div class="name">web pageview p99<small>latency</small></div>
+          <div class="target">&lt; 800 мс</div>
+          <div class="window">7 дней</div>
+          <div class="gauge" style="--w:88%"></div>
+        </div>
+        <div class="slo-row">
+          <div class="ix">v.</div>
+          <div class="name">git clone 1 ГБ p99<small>rare-op latency</small></div>
+          <div class="target">&lt; 180 с</div>
+          <div class="window">30 дней</div>
+          <div class="gauge" style="--w:80%"></div>
+        </div>
+        <div class="slo-row">
+          <div class="ix">vi.</div>
+          <div class="name">merge queue p95 (ready -&gt; старт)<small>latency</small></div>
+          <div class="target">&lt; 30 с</div>
+          <div class="window">7 дней</div>
+          <div class="gauge" style="--w:85%"></div>
+        </div>
+        <div class="slo-row">
+          <div class="ix">vii.</div>
+          <div class="name">webhook delivery &lt; 5 мин<small>rate</small></div>
+          <div class="target">99,5 %</div>
+          <div class="window">30 дней</div>
+          <div class="gauge" style="--w:96%"></div>
+        </div>
+      </div>
+
+      <div class="reveal d3">
+        <div class="chartbox" style="height: 100%;">
+          <div class="caption">error budget policy</div>
+          <div class="title">Что делаем, когда бюджет тратится</div>
+
+          <div style="margin-top: 18px;">
+            <div style="display:flex; align-items:center; gap:14px; padding: 10px 0; border-bottom: 1px solid var(--line);">
+              <div style="width: 80px; height: 8px; background: var(--moss);"></div>
+              <div style="font-family: var(--font-mono); font-size: 11.5px; color: var(--stone-100);">
+                <b style="color:var(--stone-50); font-family:var(--font-display); font-style: italic;">budget &gt; 50 %</b><br>
+                <span style="color:var(--stone-400)">фичи идут, эксперименты допустимы</span>
+              </div>
+            </div>
+            <div style="display:flex; align-items:center; gap:14px; padding: 10px 0; border-bottom: 1px solid var(--line);">
+              <div style="width: 80px; height: 8px; background: var(--quartz);"></div>
+              <div style="font-family: var(--font-mono); font-size: 11.5px; color: var(--stone-100);">
+                <b style="color:var(--stone-50); font-family:var(--font-display); font-style: italic;">budget &lt; 50 %</b><br>
+                <span style="color:var(--stone-400)">заморозка рискованных миграций</span>
+              </div>
+            </div>
+            <div style="display:flex; align-items:center; gap:14px; padding: 10px 0; border-bottom: 1px solid var(--line);">
+              <div style="width: 80px; height: 8px; background: var(--oxide);"></div>
+              <div style="font-family: var(--font-mono); font-size: 11.5px; color: var(--stone-100);">
+                <b style="color:var(--stone-50); font-family:var(--font-display); font-style: italic;">budget &middot; exhausted</b><br>
+                <span style="color:var(--stone-400)">стоп новых релизов, только reliability</span>
+              </div>
+            </div>
+            <div style="display:flex; align-items:center; gap:14px; padding: 10px 0;">
+              <div style="width: 80px; height: 8px; background: linear-gradient(90deg, var(--oxide), #6b2b1f);"></div>
+              <div style="font-family: var(--font-mono); font-size: 11.5px; color: var(--stone-100);">
+                <b style="color:var(--stone-50); font-family:var(--font-display); font-style: italic;">2 окна подряд</b><br>
+                <span style="color:var(--stone-400)">пересмотр SLO или архитектуры</span>
+              </div>
+            </div>
+          </div>
+
+          <div style="margin-top: auto; padding-top: 18px; font-family: var(--font-mono); font-size: 10.5px; color: var(--stone-500); letter-spacing: 0.1em; text-transform: uppercase; border-top: 1px solid var(--line);">
+            burn-rate alerts: 5 мин / 30 мин / 1 ч / 6 ч окна
+          </div>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <footer class="slide-foot">
+    <span><span class="glyph">&#x25c6;</span>&nbsp;&nbsp;granite / VIII. SLO / SLI</span>
+    <span>VIII &nbsp;/&nbsp; XII</span>
+  </footer>
+</section>
+
+<!-- ============================================================ -->
+<!-- IX. ROLLOUT + ROLLBACK                                       -->
+<!-- ============================================================ -->
+<section class="slide" data-i="9">
+  <header class="slide-head">
+    <span class="crumb"><span>§4.6 design</span><b>rolling deploy + auto-rollback</b></span>
+    <span class="roman">IX</span>
+    <span>08-rollout-strategy.md</span>
+  </header>
+
+  <div class="slide-body">
+    <div class="kicker reveal">rolling deploy &middot; ASG instance refresh</div>
+    <h2 class="headline reveal d1" style="font-size:clamp(34px,3.6vw,52px);"><span class="roman-prefix">IX.</span>50 мин полный roll &middot; 15 мин окно проверки.</h2>
+
+    <div class="timeline reveal d2">
+      <div class="step">
+        <div class="t">step 1</div>
+        <div class="h">Build &amp; bake</div>
+        <div class="d">Go build → Packer → AMI</div>
+      </div>
+      <div class="step">
+        <div class="t">step 2</div>
+        <div class="h">Test suite + e2e</div>
+        <div class="d">unit + integration + load (10 мин)</div>
+      </div>
+      <div class="step">
+        <div class="t">step 3</div>
+        <div class="h">Refresh start</div>
+        <div class="d"><code class="code-inline">MinHealthyPercentage=66</code></div>
+      </div>
+      <div class="step">
+        <div class="t">step 4</div>
+        <div class="h">Drain + health</div>
+        <div class="d">60 с drain, 60 с healthcheck</div>
+      </div>
+      <div class="step">
+        <div class="t">step 5</div>
+        <div class="h">Canary window</div>
+        <div class="d">15 мин на 1-м инстансе</div>
+      </div>
+      <div class="step">
+        <div class="t">step 6</div>
+        <div class="h">Roll the rest</div>
+        <div class="d">2 + 3 инстансы &middot; ~50 мин total</div>
+      </div>
+    </div>
+
+    <div class="kicker reveal d3" style="margin-top: 30px;">auto-rollback &middot; trigger if any metric breached &middot; 15-min window</div>
+
+    <div class="rollback reveal d4">
+      <div class="m">
+        <div class="name">HTTP 5xx rate</div>
+        <div class="v">&gt; 1 %</div>
+      </div>
+      <div class="m">
+        <div class="name">push failure rate</div>
+        <div class="v">&gt; 0,5 %</div>
+      </div>
+      <div class="m">
+        <div class="name">push p99</div>
+        <div class="v">&gt; 5 с</div>
+      </div>
+      <div class="m">
+        <div class="name">clone p99</div>
+        <div class="v">&gt; 4 мин</div>
+      </div>
+      <div class="m">
+        <div class="name">RDS connections</div>
+        <div class="v">&gt; 90 %</div>
+      </div>
+      <div class="m">
+        <div class="name">EFS PercentIOLimit</div>
+        <div class="v">&gt; 90 %</div>
+      </div>
+      <div class="m">
+        <div class="name">panic / fatal</div>
+        <div class="v">&gt; 0 / 5 мин</div>
+      </div>
+      <div class="m">
+        <div class="name">P1 alert</div>
+        <div class="v">immediate</div>
+      </div>
+    </div>
+
+    <p class="reveal d5" style="margin-top:20px; font-family:var(--font-body); font-size: 14px; color: var(--stone-300); max-width: 90ch;">
+      Тяжёлые миграции (PG major, перестройка индексов) — в <b style="color:var(--quartz); font-family: var(--font-display); font-style: italic;">announced read-only window</b> 20:00–23:00; push отбивается с понятной ошибкой и исключается из git smart-protocol SLO (read-операции работают).
+      Forward-compat migrations: <code class="code-inline">add-nullable -&gt; dual-write -&gt; backfill -&gt; read-new -&gt; drop-old</code>, каждый шаг — отдельный PR.
+    </p>
+  </div>
+
+  <footer class="slide-foot">
+    <span><span class="glyph">&#x25c6;</span>&nbsp;&nbsp;granite / IX. rollout</span>
+    <span>IX &nbsp;/&nbsp; XII</span>
+  </footer>
+</section>
+
+<!-- ============================================================ -->
+<!-- X. RISKS / SPOF                                              -->
+<!-- ============================================================ -->
+<section class="slide" data-i="10">
+  <header class="slide-head">
+    <span class="crumb"><span>§7 risks</span><b>top-7 + SPOF map</b></span>
+    <span class="roman">X</span>
+    <span>09-risks-spof.md</span>
+  </header>
+
+  <div class="slide-body">
+    <div class="kicker reveal">RiskScore = blast &times; (1 / MTBF_days) &times; MTTR_min</div>
+    <h2 class="headline reveal d1" style="font-size:clamp(34px,3.6vw,52px);"><span class="roman-prefix">X.</span>EFS&nbsp;— самый дорогой по&nbsp;риску.&nbsp;Остальное&nbsp;— managed.</h2>
+
+    <div class="cols uneven" style="margin-top: 22px; gap: 40px;">
+      <div class="reveal d2">
+        <div class="risk-bar">
+          <div class="nm">EFS throughput saturation<small>BurstCredits / Elastic billing</small></div>
+          <div class="sc">1,40</div>
+          <div class="b"><span style="width: 100%;"></span></div>
+        </div>
+        <div class="risk-bar">
+          <div class="nm">Route 53 / ALB outage<small>managed dep</small></div>
+          <div class="sc">0,86</div>
+          <div class="b"><span style="width: 61%;"></span></div>
+        </div>
+        <div class="risk-bar">
+          <div class="nm">ALB / NLB region-wide<small>multi-AZ managed</small></div>
+          <div class="sc">0,43</div>
+          <div class="b"><span style="width: 30%;"></span></div>
+        </div>
+        <div class="risk-bar">
+          <div class="nm">SSH flood / CI abuse<small>leading indicator</small></div>
+          <div class="sc">—</div>
+          <div class="b"><span style="width: 24%; background: linear-gradient(90deg, var(--quartz), #7a6c34);"></span></div>
+        </div>
+        <div class="risk-bar">
+          <div class="nm">PG-as-queue bloat<small>leading indicator</small></div>
+          <div class="sc">—</div>
+          <div class="b"><span style="width: 18%; background: linear-gradient(90deg, var(--quartz), #7a6c34);"></span></div>
+        </div>
+        <div class="risk-bar">
+          <div class="nm">Pre-receive data-integrity bug<small>medium / human</small></div>
+          <div class="sc">med</div>
+          <div class="b"><span style="width: 22%; background: linear-gradient(90deg, var(--mineral), var(--mineral-2));"></span></div>
+        </div>
+        <div class="risk-bar">
+          <div class="nm">RDS failover<small>quorum 2/3 sync</small></div>
+          <div class="sc">0,04</div>
+          <div class="b"><span style="width: 5%;"></span></div>
+        </div>
+      </div>
+
+      <div class="reveal d3">
+        <div class="chartbox" style="height: 100%; padding: 22px;">
+          <div class="caption">spof &middot; degradation modes</div>
+          <div class="title">Что делает granite, когда что-то ломается</div>
+
+          <div class="notes wide-ix" style="margin-top: 14px;">
+            <div class="note">
+              <span class="ix">EFS&middot;sat.</span>
+              <span class="body"><b>SSH handshake rate-limit</b> (feature flag) → web read-path продолжает работать. Runbook + alarm на <code>BurstCreditBalance</code>.</span>
+            </div>
+            <div class="note">
+              <span class="ix">RDS&middot;fo.</span>
+              <span class="body"><b>5xx 30–60 с</b>, app retry с idempotency keys. <b>RPO = 0</b> для одиночного сбоя.</span>
+            </div>
+            <div class="note">
+              <span class="ix">AZ&middot;loss</span>
+              <span class="body">Health-check выводит AZ за ~5 мин, ASG поднимает замену. <b>2 из 3 AZ держат нагрузку</b> с запасом.</span>
+            </div>
+            <div class="note">
+              <span class="ix">3&middot;runbooks</span>
+              <span class="body"><code>efs-throughput-saturation</code> &middot; <code>merge-queue-stuck</code> &middot; <code>rds-failover</code>. Тренируется квартально.</span>
+            </div>
+          </div>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <footer class="slide-foot">
+    <span><span class="glyph">&#x25c6;</span>&nbsp;&nbsp;granite / X. risks</span>
+    <span>X &nbsp;/&nbsp; XII</span>
+  </footer>
+</section>
+
+<!-- ============================================================ -->
+<!-- XI. TCO 2 YEAR                                               -->
+<!-- ============================================================ -->
+<section class="slide" data-i="11">
+  <header class="slide-head">
+    <span class="crumb"><span>§8 cost</span><b>ROM / TCO 24 мес</b></span>
+    <span class="roman">XI</span>
+    <span>05-rom-tco-2y.md</span>
+  </header>
+
+  <div class="slide-body">
+    <div class="kicker reveal">TCO 2 года &middot; build vs buy</div>
+    <h2 class="headline reveal d1" style="font-size:clamp(34px,3.6vw,52px);"><span class="roman-prefix">XI.</span>Build дороже buy. Но не за этим строим.</h2>
+    <p class="dek reveal d2" style="font-size:18px; max-width: 90ch;">
+      Лицензия GitHub Enterprise за 2 года — $76k. granite — $167k ML / $181k PERT.
+      Решающий критерий не стоимость, а полный контроль над policies и образовательная ценность проекта.
+    </p>
+
+    <div class="cols uneven" style="margin-top: 22px; gap: 40px;">
+      <div class="reveal d3">
+        <div class="chartbox big" style="height: 360px; padding: 18px 22px;">
+          <div class="caption">структура TCO &middot; granite &middot; ML $167 470</div>
+          <div class="title">Где живут деньги</div>
+          <div style="display:grid; grid-template-columns: minmax(0, 1fr) minmax(0, 1fr); gap: 18px; margin-top: 10px; flex: 1; align-items: center;">
+            <div style="position: relative; aspect-ratio: 1 / 1; width: 100%; max-width: 240px; margin: 0 auto;">
+              <canvas id="tco-donut"></canvas>
+              <div style="position:absolute; inset:0; display:grid; place-items:center; pointer-events: none;">
+                <div style="text-align:center;">
+                  <div style="font-family: var(--font-mono); font-size: 10px; letter-spacing: 0.18em; text-transform: uppercase; color: var(--stone-400);">ML &middot; 24 мес</div>
+                  <div style="font-family: var(--font-display); font-style: italic; font-weight: 700; font-size: 30px; color: var(--stone-50); line-height: 1;">$167k</div>
+                  <div style="font-family: var(--font-mono); font-size: 10px; color: var(--oxide); margin-top: 4px; letter-spacing: 0.12em;">PERT $181k</div>
+                </div>
+              </div>
+            </div>
+            <div id="tco-legend" style="display: grid; gap: 8px; font-family: var(--font-mono);">
+              <!-- filled by app.js -->
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <div class="reveal d4">
+        <table class="tbl" style="margin-top: 6px;">
+          <thead>
+            <tr><th>вариант &middot; 24 мес</th><th>цена</th><th></th></tr>
+          </thead>
+          <tbody>
+            <tr><td>Gitea Cloud (минимум)</td><td class="num">$43k</td><td><span class="bar" style="width: 30px;"></span></td></tr>
+            <tr><td>GitHub Enterprise Cloud</td><td class="num">$76k</td><td><span class="bar" style="width: 55px;"></span></td></tr>
+            <tr><td>GitLab SaaS Premium</td><td class="num">$104k</td><td><span class="bar" style="width: 75px;"></span></td></tr>
+            <tr style="background: rgba(192,83,58,0.06);"><td><b>granite (ML)</b></td><td class="num" style="color:var(--oxide); font-size:14px;"><b>$167k</b></td><td><span class="bar" style="width: 120px; background: var(--oxide);"></span></td></tr>
+            <tr><td>granite (PERT)</td><td class="num">$181k</td><td><span class="bar" style="width: 130px;"></span></td></tr>
+          </tbody>
+        </table>
+
+        <!-- downtime flip headline (§9.3) -- sits in the right column under the table -->
+        <div class="reveal d5" style="margin-top: 18px; padding: 14px 16px; border: 1px solid #3a201a; background: linear-gradient(180deg, #1a1411 0%, #1f1714 100%); position: relative;">
+          <div style="position: absolute; top: 0; left: 0; width: 36px; height: 1px; background: var(--oxide);"></div>
+          <div style="font-family: var(--font-mono); text-transform: uppercase; font-size: 10.5px; letter-spacing: 0.18em; color: var(--mineral-2);">downtime тест &middot; §9.3</div>
+          <div style="font-family: var(--font-display); font-style: italic; font-weight: 700; font-size: 19px; color: var(--stone-50); margin-top: 4px; line-height: 1.2;">Если GHE будет продолжать падать до ~90% uptime — granite выигрывает.</div>
+          <div style="font-family: var(--font-mono); font-size: 11px; color: var(--stone-300); margin-top: 8px; line-height: 1.45;">март-май 2026 &middot; standard flow 95-97% &middot; full features ~90% &middot; mrshu.github.io/github-statuses</div>
+        </div>
+      </div>
+    </div>
+
+    <!-- downtime flip numbers strip: §9.3 of 05-rom-tco-2y.md -->
+    <div class="reveal d6" style="margin-top: 18px; display: grid; grid-template-columns: 1fr 1fr 1fr; gap: 16px;">
+      <div class="stat" style="padding: 14px 18px; border-color: #3a201a;">
+        <div class="label">downtime ущерб &middot; ML</div>
+        <div class="number" style="font-size: 36px; color: var(--oxide);">+$475k</div>
+        <div class="footnote">150 dev &middot; 18 ч/мес &middot; 25/15% block</div>
+      </div>
+      <div class="stat" style="padding: 14px 18px;">
+        <div class="label">breakeven сдвиг</div>
+        <div class="number" style="font-size: 36px;">220 -&gt; 35<span class="unit">dev</span></div>
+        <div class="footnote">optimistic ~80 &middot; pessimistic &lt;20</div>
+      </div>
+      <div class="stat alt" style="padding: 14px 18px;">
+        <div class="label">итог &middot; 150 dev / 24 мес</div>
+        <div class="number" style="font-size: 36px; color: var(--moss);">+$440k</div>
+        <div class="footnote">GHE+downtime $609k vs granite $168k</div>
+      </div>
+    </div>
+  </div>
+
+  <footer class="slide-foot">
+    <span><span class="glyph">&#x25c6;</span>&nbsp;&nbsp;granite / XI. TCO</span>
+    <span>XI &nbsp;/&nbsp; XII</span>
+  </footer>
+</section>
+
+<!-- ============================================================ -->
+<!-- XII. CLOSING                                                 -->
+<!-- ============================================================ -->
+<section class="slide" data-i="12">
+  <header class="slide-head">
+    <span class="crumb"><span>§ closing</span><b>Q &amp; A</b></span>
+    <span class="roman">XII</span>
+    <span>granite / 2026-05-14</span>
+  </header>
+
+  <div class="slide-body closing">
+    <div class="crest reveal">
+      <svg viewBox="0 0 280 280" xmlns="http://www.w3.org/2000/svg" aria-hidden="true">
+        <use href="#lat-hero"/>
+      </svg>
+    </div>
+    <div>
+      <div class="kicker reveal d1">в одном предложении</div>
+      <h2 class="reveal d2">granite —<br>stone-solid VCS<br><i>built to be ours.</i></h2>
+      <p class="lead reveal d3">
+        Один Go-бинарь &middot; три AZ &middot; managed state. <br>
+        Полный контроль над policies, отсутствие vendor lock-in, образовательная ценность как основная цель.
+      </p>
+      <p class="qa reveal d4">&loz; Q &amp; A &middot; thanks for your time</p>
+    </div>
+  </div>
+
+  <footer class="slide-foot">
+    <span><span class="glyph">&#x25c6;</span>&nbsp;&nbsp;granite / XII. closing</span>
+    <span>XII &nbsp;/&nbsp; XII &middot; fin</span>
+  </footer>
+</section>
+
+</main>
+
+<div class="hud">
+  <button id="prev">&larr; prev</button>
+  <span class="counter">slide <b id="counter-cur">01</b> / <span id="counter-tot">12</span></span>
+  <button id="play">&#9656; play</button>
+  <span class="timer" id="timer">00:00</span>
+  <button id="next">next &rarr;</button>
+</div>
+
+<script src="https://cdn.jsdelivr.net/npm/chart.js@4.4.4/dist/chart.umd.min.js"></script>
+<script src="./app.js"></script>
+
+</body>
+</html>

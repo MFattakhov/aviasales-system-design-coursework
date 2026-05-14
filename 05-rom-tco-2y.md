@@ -208,7 +208,7 @@ self-hosted Actions runners (если CI в AWS), webhook'и в CI/Slack/Jira, �
 | Standard flow: clone / push / PR create / merge                  | 95-97% (тренд вниз)      | 4-8 ч                   |
 | Все фичи: Actions, Search, Projects, Issues, Codespaces, Copilot | ~90%                     | ~16 ч (доп.)            |
 
-Источник: githubstatus.com history + наблюдения команды. Это не SLA-данные GitHub,
+Источник: https://mrshu.github.io/github-statuses/ + наблюдения команды. Это не SLA-данные GitHub,
 а наблюдательные цифры, поэтому считаем три сценария.
 
 #### Методика
