@@ -1,0 +1,123 @@
+# C4 L2: Containers для granite (AWS us-east-2)
+# Вложенность через namespacing: aws.edge.alb, aws.data.rds и т.д.
+
+direction: down
+
+classes: {
+  person: {
+    shape: person
+    style: {
+      fill: "#08427B"
+      stroke: "#073B6F"
+      font-color: "#FFFFFF"
+    }
+  }
+  ext: {
+    shape: rectangle
+    style: {
+      fill: "#999999"
+      stroke: "#6B6B6B"
+      font-color: "#FFFFFF"
+      border-radius: 8
+    }
+  }
+  compute: {
+    shape: rectangle
+    style: {
+      fill: "#438DD5"
+      stroke: "#3C7FC0"
+      font-color: "#FFFFFF"
+      border-radius: 8
+    }
+  }
+  edge: {
+    shape: rectangle
+    style: {
+      fill: "#F0A030"
+      stroke: "#D88B1F"
+      font-color: "#FFFFFF"
+      border-radius: 8
+    }
+  }
+  data: {
+    shape: cylinder
+    style: {
+      fill: "#3FA34D"
+      stroke: "#2F8A3D"
+      font-color: "#FFFFFF"
+    }
+  }
+  mgmt: {
+    shape: rectangle
+    style: {
+      fill: "#85BBF0"
+      stroke: "#5BA0E0"
+      font-color: "#000000"
+      border-radius: 8
+    }
+  }
+  later: {
+    style: {
+      stroke-dash: 4
+      opacity: 0.7
+    }
+  }
+}
+
+dev: "Developer" { class: person }
+ci: "External CI" { class: ext }
+
+aws: "AWS us-east-2" {
+  style: {
+    stroke: "#232F3E"
+    fill: "#FAFAFA"
+    stroke-width: 2
+  }
+
+  r53: "Route 53\n[DNS]" { class: edge }
+
+  edge: "Edge" {
+    style.fill: "#FFF4E6"
+    alb: "ALB\n[HTTPS:443]" { class: edge }
+    nlb: "NLB\n[TCP:2222]" { class: edge }
+  }
+
+  app: "granite ASG\n[Go, 3 instances across AZ]" { class: compute }
+
+  data: "Data plane" {
+    style.fill: "#E8F5E9"
+    rds: "RDS PostgreSQL\n[Multi-AZ, 1W+2R]" { class: data }
+    efs: "EFS Regional\n[bare repos]" { class: data }
+    redis: "ElastiCache\n[позднее]" { class: data; class: later }
+    s3lfs: "S3 lfs\n[позднее]" { class: data; class: later }
+    s3audit: "S3 audit\n[append-only]" { class: data }
+    backup: "AWS Backup\n[EFS daily]" { class: data }
+    s3backup: "S3 backups" { class: data }
+  }
+
+  mgmt: "Management" {
+    style.fill: "#E3F2FD"
+    secrets: "Secrets Manager" { class: mgmt }
+    cw: "CloudWatch\n[logs + metrics]" { class: mgmt }
+  }
+}
+
+dev -> aws.r53: "HTTPS / SSH"
+ci -> aws.r53: "SSH / HTTPS"
+
+aws.r53 -> aws.edge.alb: "HTTPS"
+aws.r53 -> aws.edge.nlb: "TCP"
+aws.edge.alb -> aws.app: "HTTP"
+aws.edge.nlb -> aws.app: "SSH"
+
+aws.app <-> aws.data.rds: "SQL"
+aws.app <-> aws.data.efs: "NFS"
+aws.app -> aws.data.redis: "позднее" { style.stroke-dash: 4 }
+aws.app -> aws.data.s3lfs: "git-lfs" { style.stroke-dash: 4 }
+aws.app -> aws.data.s3audit: "audit"
+aws.app -> aws.mgmt.secrets: "secrets"
+aws.app -> aws.mgmt.cw: "logs"
+
+aws.data.efs -> aws.data.backup: "snapshot"
+aws.data.rds -> aws.data.s3backup: "snapshot"
+aws.data.backup -> aws.data.s3backup: "write"
