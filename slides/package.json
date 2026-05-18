@@ -1,0 +1,18 @@
+{
+  "name": "granite-slides",
+  "module": "server.ts",
+  "type": "module",
+  "private": true,
+  "scripts": {
+    "dev": "bun run server.ts",
+    "shoot": "bun run screenshot.ts",
+    "shoot:one": "SLIDES=$SLIDES bun run screenshot.ts"
+  },
+  "devDependencies": {
+    "@types/bun": "latest",
+    "playwright": "^1.60.0"
+  },
+  "peerDependencies": {
+    "typescript": "^5"
+  }
+}
