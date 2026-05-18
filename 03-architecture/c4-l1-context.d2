@@ -1,0 +1,50 @@
+# C4 L1: System Context для granite
+# C4-семантика выражена через classes (d2 не имеет нативных Person/System).
+
+direction: down
+
+classes: {
+  person: {
+    shape: person
+    style: {
+      fill: "#08427B"
+      stroke: "#073B6F"
+      font-color: "#FFFFFF"
+    }
+  }
+  system: {
+    shape: rectangle
+    style: {
+      fill: "#1168BD"
+      stroke: "#0B4884"
+      font-color: "#FFFFFF"
+      border-radius: 8
+    }
+  }
+  ext: {
+    shape: rectangle
+    style: {
+      fill: "#999999"
+      stroke: "#6B6B6B"
+      font-color: "#FFFFFF"
+      border-radius: 8
+    }
+  }
+}
+
+dev: "Developer\n[Person]" { class: person }
+admin: "Org admin\n[Person]" { class: person }
+ci: "External CI runners\n[GitHub Actions / Drone / Buildkite]" { class: ext }
+
+granite: "granite\n[distributed VCS]" { class: system }
+
+oauth: "OAuth Provider\n[Google / GitHub / OIDC, позднее]" { class: ext }
+ses: "AWS SES\n[email notifications]" { class: ext }
+webhook: "Webhook consumers\n[chat / CI / dashboards]" { class: ext }
+
+dev -> granite: "git push/clone, code review,\nSSH key mgmt"
+admin -> granite: "team/permission/\nbranch protection mgmt"
+ci -> granite: "fetch via SSH,\nreceive webhooks via HTTPS"
+granite -> oauth: "OIDC login (позднее)"
+granite -> ses: "send notifications"
+granite -> webhook: "POST events"

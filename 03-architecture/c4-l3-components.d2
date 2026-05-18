@@ -1,0 +1,114 @@
+# C4 L3: Components внутри granite Go-бинаря.
+# Boundary -> namespace. Webhook Dispatcher и Audit Logger -- в Plumbing
+# (реально вызываются worker'ом, не из ingress'а), чтобы убрать обратные
+# рёбра через границу слоёв.
+
+direction: down
+
+classes: {
+  ext: {
+    shape: rectangle
+    style: {
+      fill: "#999999"
+      stroke: "#6B6B6B"
+      font-color: "#FFFFFF"
+      border-radius: 8
+    }
+  }
+  ext_db: {
+    shape: cylinder
+    style: {
+      fill: "#999999"
+      stroke: "#6B6B6B"
+      font-color: "#FFFFFF"
+    }
+  }
+  component: {
+    shape: rectangle
+    style: {
+      fill: "#85BBF0"
+      stroke: "#5BA0E0"
+      font-color: "#000000"
+      border-radius: 8
+    }
+  }
+}
+
+http_client: "HTTP client" { class: ext }
+ssh_client: "SSH client" { class: ext }
+
+binary: "granite Go binary" {
+  style: {
+    fill: "#FAFAFA"
+    stroke: "#1168BD"
+    stroke-width: 2
+  }
+
+  ingress: "Ingress" {
+    style.fill: "#FFF4E6"
+    http: "HTTP Server\n[net/http, templ + HTMX]" { class: component }
+    ssh: "SSH Server\n[:2222, gliderlabs/ssh]" { class: component }
+  }
+
+  services: "Domain services" {
+    style.fill: "#E3F2FD"
+    auth: "Auth Service\n[sessions, ssh keys]" { class: component }
+    repo: "Repository Service\n[refs cache, CRUD]" { class: component }
+    git: "Git Smart Protocol\n[upload-pack / receive-pack]" { class: component }
+    hooks: "Hooks Engine\n[pre/post-receive]" { class: component }
+    pr: "PR Service\n[review, comments]" { class: component }
+    mq: "Merge Queue\n[per-base FIFO]" { class: component }
+  }
+
+  plumbing: "Plumbing" {
+    style.fill: "#F3E5F5"
+    jobs: "Job Queue Client\n[polls Postgres]" { class: component }
+    worker: "Background Worker\n[webhook, email, gc]" { class: component }
+    webhook: "Webhook Dispatcher\n[serialize, retry, DLQ]" { class: component }
+    audit: "Audit Logger\n[append-only sink]" { class: component }
+    store: "Storage Adapter\n[EFS path mgmt]" { class: component }
+    metrics: "Prometheus exporter\n[+ slog]" { class: component }
+  }
+}
+
+pg: "RDS PostgreSQL" { class: ext_db }
+efs: "EFS" { class: ext_db }
+ses: "AWS SES" { class: ext }
+ext_wh: "Webhook targets" { class: ext }
+
+# Клиенты -> Ingress
+http_client -> binary.ingress.http: "HTTPS"
+ssh_client -> binary.ingress.ssh: "SSH"
+
+# Ingress -> Domain services
+binary.ingress.http -> binary.services.auth: "auth"
+binary.ingress.http -> binary.services.repo: "repo ops"
+binary.ingress.http -> binary.services.pr: "PR ops"
+binary.ingress.ssh -> binary.services.auth: "key check"
+binary.ingress.ssh -> binary.services.git: "git protocol"
+
+# Push pipeline внутри Domain services
+binary.services.git -> binary.services.hooks: "trigger"
+binary.services.hooks -> binary.services.pr: "events"
+binary.services.pr -> binary.services.mq: "enqueue PR"
+
+# Domain -> Plumbing: outbox / git-объекты / audit
+binary.services.mq -> binary.plumbing.jobs: "enqueue merge"
+binary.services.hooks -> binary.plumbing.audit: "audit event"
+binary.services.pr -> binary.plumbing.audit: "audit event"
+binary.services.git -> binary.plumbing.store: "objects r/w"
+binary.services.repo -> binary.plumbing.store: "refs r"
+
+# Plumbing внутри себя
+binary.plumbing.jobs -> binary.plumbing.worker: "lease job"
+binary.plumbing.worker -> binary.plumbing.webhook: "dispatch"
+
+# Внешние системы (внизу)
+binary.plumbing.store -> efs: "NFS"
+binary.services.auth -> pg: "users, sessions"
+binary.services.repo -> pg: "metadata"
+binary.services.pr -> pg: "PR state"
+binary.plumbing.audit -> pg: "audit log"
+binary.plumbing.jobs -> pg: "poll/lease\n(SKIP LOCKED)"
+binary.plumbing.webhook -> ext_wh: "POST event\n(retry + DLQ)"
+binary.plumbing.worker -> ses: "email"

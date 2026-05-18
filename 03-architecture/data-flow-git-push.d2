@@ -1,0 +1,91 @@
+# Data flow -- git push через protected branch (объединённая диаграмма)
+# Все фазы 1a, 1b, 2, 3, 4, 5 на одной sequence-диаграмме.
+
+flow: "git push -> PR -> merge queue -> outbound" {
+  shape: sequence_diagram
+
+  Dev: "Developer" { shape: person }
+  Reviewer: "Reviewer" { shape: person }
+  Edge: "NLB:2222\n+ SSH"
+  ALB: "ALB:443"
+  Auth: "Auth"
+  Git: "receive-pack"
+  Hooks: "Hooks"
+  HTTP: "HTTP\n(granite)"
+  Worker: "Merge Worker"
+  OutboxW: "Outbox Worker"
+  DB: "PostgreSQL" { shape: cylinder }
+  EFS: "EFS" { shape: cylinder }
+  WH: "Webhook target"
+  SES: "AWS SES"
+
+  p1a: "Phase 1a -- TCP, аутентификация, spawn" {
+    Dev -> Edge: "ssh git-receive-pack"
+    Edge -> Auth: "validate SSH key"
+    Auth -> DB: "SELECT ssh_key"
+    DB -> Auth: "user_id, perms"
+    Auth -> Edge: "ok"
+    Edge -> Git: "spawn (uid, repo)"
+  }
+
+  p1b: "Phase 1b -- pack stream, хуки, ref-update" {
+    Dev -> Git: "pack stream"
+    Git -> EFS: "write pack"
+
+    Git -> Hooks: "pre-receive(refs)"
+    Hooks -> DB: "check branch_protection"
+    DB -> Hooks: "not protected"
+    Hooks -> Git: "ok"
+
+    Git -> EFS: "atomic ref-update (CAS)"
+
+    Git -> Hooks: "post-receive(refs)"
+    Hooks -> DB: "events.push_received\n+ outbox"
+
+    Git -> Dev: "ok"
+  }
+
+  p2: "Phase 2 -- открытие PR через web" {
+    Dev -> ALB: "POST /repo/pr/new"
+    ALB -> HTTP: "HTTPS"
+    HTTP -> DB: "INSERT pull_request\n(state=open)"
+    DB -> HTTP: "pr_id"
+    HTTP -> Dev: "302 /repo/pr/{id}"
+  }
+
+  p3: "Phase 3 -- апрувы и попадание в merge queue" {
+    Reviewer -> HTTP: "POST /pr/{id}/approve (x2)"
+    HTTP -> DB: "INSERT pr_review"
+    HTTP -> DB: "check protection rules"
+    DB -> HTTP: "2/2 approvals, ok"
+    HTTP -> DB: "INSERT merge_queue\n(pr_id, base, position)"
+  }
+
+  p4: "Phase 4 -- обработка merge queue" {
+    Worker -> DB: "pop row\n(FOR UPDATE SKIP LOCKED)"
+    DB -> Worker: "pr_id, base"
+    Worker -> EFS: "rebase feature/x на main"
+
+    ok: "alt: rebase ok (4a, happy path)" {
+      Worker -> EFS: "atomic ref-update main"
+      Worker -> DB: "PR.state = merged"
+      Worker -> DB: "INSERT outbox (pr.merged)"
+    }
+
+    conflict: "alt: rebase conflict (4b)" {
+      EFS -> Worker: "conflict"
+      Worker -> DB: "PR.state = needs_rebase"
+      Worker -> DB: "DELETE merge_queue row"
+      Worker -> DB: "INSERT outbox (pr.eviction)"
+    }
+  }
+
+  p5: "Phase 5 -- outbound события" {
+    OutboxW -> DB: "SELECT FROM outbox\nWHERE delivered_at IS NULL"
+    DB -> OutboxW: "events[]"
+    OutboxW -> WH: "POST event (HTTP)"
+    WH -> OutboxW: "2xx"
+    OutboxW -> SES: "send email\n(reviewers, author)"
+    OutboxW -> DB: "UPDATE outbox\nSET delivered_at = now()"
+  }
+}
